@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { projectBillboard } from '../../src/render/spriteProjection'
+import { projectBillboard, visibleBillboardSegments } from '../../src/render/spriteProjection'
 
 describe('projectBillboard', () => {
   it('projects a billboard into screen coordinates', () => {
@@ -39,5 +39,23 @@ describe('projectBillboard', () => {
     expect(near?.perpendicularDistance).toBeCloseTo(1)
     expect(far?.perpendicularDistance).toBeCloseTo(2)
     expect(near?.height).toBeCloseTo((far?.height ?? 0) * 2)
+  })
+
+  it('clips a billboard per screen column when a wall covers only its center', () => {
+    const depthBuffer = [10, 10, 1, 1, 10, 10]
+
+    expect(visibleBillboardSegments(
+      { screenX: 3, screenY: 2, width: 6, height: 4, perpendicularDistance: 2 },
+      depthBuffer,
+      6,
+    )).toEqual([{ start: 0, end: 2 }, { start: 4, end: 6 }])
+  })
+
+  it('clips a partially visible billboard to the viewport edge', () => {
+    expect(visibleBillboardSegments(
+      { screenX: 0, screenY: 2, width: 4, height: 4, perpendicularDistance: 2 },
+      [10, 10, 10, 10, 10, 10],
+      6,
+    )).toEqual([{ start: 0, end: 2 }])
   })
 })

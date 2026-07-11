@@ -10,6 +10,8 @@ export interface BillboardProjection {
   perpendicularDistance: number
 }
 
+export interface ColumnSegment { start: number; end: number }
+
 export function projectBillboard(
   sprite: Position,
   camera: ProjectionCamera,
@@ -29,8 +31,30 @@ export function projectBillboard(
   return {
     screenX: viewport.width / 2 + rightDistance * focalLength / perpendicularDistance,
     screenY: viewport.height / 2,
-    width: height,
+    width: height * 0.48,
     height,
     perpendicularDistance,
   }
+}
+
+export function visibleBillboardSegments(
+  projection: BillboardProjection,
+  depthBuffer: readonly number[],
+  viewportWidth: number,
+): ColumnSegment[] {
+  const start = Math.max(0, Math.floor(projection.screenX - projection.width / 2))
+  const end = Math.min(viewportWidth, Math.ceil(projection.screenX + projection.width / 2))
+  const segments: ColumnSegment[] = []
+  let segmentStart: number | undefined
+
+  for (let column = start; column < end; column += 1) {
+    const visible = projection.perpendicularDistance < (depthBuffer[column] ?? Infinity)
+    if (visible && segmentStart === undefined) segmentStart = column
+    if (!visible && segmentStart !== undefined) {
+      segments.push({ start: segmentStart, end: column })
+      segmentStart = undefined
+    }
+  }
+  if (segmentStart !== undefined) segments.push({ start: segmentStart, end })
+  return segments
 }

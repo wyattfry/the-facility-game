@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { castView } from '../raycast/castView'
 import type { FacilityMap, Position } from '../world/types'
 import { materialPalette } from './materials'
-import { projectBillboard, type ProjectionCamera } from './spriteProjection'
+import { projectBillboard, visibleBillboardSegments, type ProjectionCamera } from './spriteProjection'
 
 export interface Billboard extends Position {
   color: number
@@ -50,15 +50,26 @@ export class RaycastRenderer {
       .sort((a, b) => b.projection.perpendicularDistance - a.projection.perpendicularDistance)
 
     for (const { sprite, projection } of projected) {
-      const column = Math.floor(projection.screenX)
-      if (column < 0 || column >= this.width || projection.perpendicularDistance >= (this.depthBuffer[column] ?? Infinity)) continue
       const h = Math.min(projection.height, this.height * 0.8)
-      const w = h * (sprite.kind === 'guard' ? 0.48 : 0.3)
+      const scale = h / projection.height
+      const w = projection.width * scale
       const x = projection.screenX - w / 2
       const y = projection.screenY - h / 2
-      g.fillStyle(0x05080b, 0.8).fillRect(x - 2, y - 2, w + 4, h + 4)
-      g.fillStyle(sprite.color).fillRect(x, y, w, h)
-      g.fillStyle(sprite.kind === 'guard' ? 0x9eeaff : 0xffffff).fillRect(x + w * 0.2, y + h * 0.18, w * 0.6, Math.max(1, h * 0.08))
+      const scaledProjection = { ...projection, width: w }
+      for (const segment of visibleBillboardSegments(scaledProjection, this.depthBuffer, this.width)) {
+        const drawStart = Math.max(segment.start, x)
+        const drawEnd = Math.min(segment.end, x + w)
+        const stripWidth = drawEnd - drawStart
+        if (stripWidth <= 0) continue
+        g.fillStyle(0x05080b, 0.8).fillRect(drawStart, y - 2, stripWidth, h + 4)
+        g.fillStyle(sprite.color).fillRect(drawStart, y, stripWidth, h)
+        const visorStart = Math.max(drawStart, x + w * 0.2)
+        const visorEnd = Math.min(drawEnd, x + w * 0.8)
+        if (visorEnd > visorStart) {
+          g.fillStyle(sprite.kind === 'guard' ? 0x9eeaff : 0xffffff)
+            .fillRect(visorStart, y + h * 0.18, visorEnd - visorStart, Math.max(1, h * 0.08))
+        }
+      }
     }
   }
 }
