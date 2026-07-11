@@ -1,6 +1,10 @@
 import Phaser from 'phaser'
+import { CellAudio } from '../audio/CellAudio'
 import { CellEscape, type CellEvent, type CellTarget } from '../campaign/CellEscape'
+import { cellPromptFor, visibleCellTargets } from '../campaign/CellRuntime'
 import { facilityMap } from '../content/facilityMap'
+import { GuardFightCutscene, loadFightViewings } from '../cutscenes/GuardFightCutscene'
+import { CellGuardPatrol } from '../guards/CellGuardPatrol'
 import { findInteractionTarget, type InteractionTarget } from '../interactions/InteractionTarget'
 import { PlayerController } from '../player/PlayerController'
 import { RaycastRenderer, type Billboard } from '../render/RaycastRenderer'
@@ -17,6 +21,7 @@ export class GameScene extends Phaser.Scene {
   private viewRenderer?: RaycastRenderer
   private player?: PlayerController
   private billboards: Billboard[] = []
+  private guardBillboard?: Billboard
   private pausePanel?: Phaser.GameObjects.Container
   private escape = new CellEscape()
   private overlay?: MinigameOverlay
@@ -27,6 +32,8 @@ export class GameScene extends Phaser.Scene {
   private interaction?: InteractionTarget | null
   private interactionKey?: Phaser.Input.Keyboard.Key
   private lockedForSequence = false
+  private readonly patrol = new CellGuardPatrol()
+  private readonly cellAudio = new CellAudio()
 
   constructor() { super('game') }
 
@@ -37,13 +44,15 @@ export class GameScene extends Phaser.Scene {
     if (!start) throw new Error('Detention map has no player start')
     const door = facilityMap.doors.find((candidate) => candidate.id === 'cell-door')
     if (door) door.openFraction = 0
+    this.escape = new CellEscape(Math.random, { completedFightViewings: loadFightViewings() })
 
     this.viewRenderer = new RaycastRenderer(this)
     this.billboards = [
-      ...facilityMap.guards.map((guard) => ({ ...guard, kind: 'guard' as const, color: 0x315f9e })),
+      ...facilityMap.guards.map((guard) => ({ ...guard, kind: 'guard' as const, color: 0x315f9e, scale: 0.36 })),
       ...facilityMap.pickups.map((pickup) => ({ ...pickup, kind: 'pickup' as const, color: pickup.kind === 'keycard' ? 0xffd15c : 0x62f5ff })),
       ...targets.map((target) => ({ ...target, kind: 'prop' as const, color: target.kind === 'food' ? 0xe6a65a : target.kind === 'toilet' ? 0xa7c2c8 : 0x55d8e8 })),
     ]
+    this.guardBillboard = this.billboards.find((billboard) => billboard.kind === 'guard')
     this.viewRenderer.render(facilityMap, start, this.billboards)
 
     this.add.rectangle(160, 174, 102, 12, 0x071018, 0.9).setStrokeStyle(1, 0x4cb6c4)
@@ -67,11 +76,21 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.player || !this.viewRenderer) return
+    this.patrol.setMinigameOpen(Boolean(this.overlay))
+    this.patrol.advance(delta)
+    if (this.guardBillboard) {
+      // Draw just behind the energy-bar plane so the guard remains readable through it.
+      this.guardBillboard.x = this.patrol.state === 'entering' ? 2.55 : 2.88
+      this.guardBillboard.y = 2.5 + this.patrol.position * 0.42
+    }
     if (this.overlay) this.overlay.update(delta)
     else if (!this.lockedForSequence) this.player.update(delta)
-    this.viewRenderer.render(facilityMap, this.player.position, this.billboards)
-    this.interaction = this.overlay || this.lockedForSequence ? null : findInteractionTarget(this.player.position, targets)
-    this.promptText?.setText(this.interaction ? `[E] ${this.interaction.label}` : '')
+    const visibleKinds = new Set(visibleCellTargets(this.escape))
+    const visibleTargets = targets.filter((target) => visibleKinds.has(target.kind))
+    const visibleBillboards = this.billboards.filter((billboard) => billboard.kind !== 'prop' || visibleTargets.some((target) => target.id === billboard.id))
+    this.viewRenderer.render(facilityMap, this.player.position, visibleBillboards)
+    this.interaction = this.overlay || this.lockedForSequence ? null : findInteractionTarget(this.player.position, visibleTargets)
+    this.promptText?.setText(this.interaction ? `[E] ${cellPromptFor(this.interaction.kind, this.escape)}` : '')
   }
 
   private interact(): void {
@@ -94,8 +113,12 @@ export class GameScene extends Phaser.Scene {
   private handleEvents(events: CellEvent[]): void {
     this.objectiveText?.setText(`OBJECTIVE: ${this.escape.objective}`)
     this.healthText?.setText(`HP ${this.escape.health}`)
+    const investigate = events.some((event) => event.type === 'investigation')
     for (const event of events) {
+      if (event.type === 'sound') this.cellAudio.play(event.id)
       if (event.type === 'warning') {
+        this.cellAudio.play('warning')
+        this.patrol.warn(investigate)
         this.subtitle?.setText(event.text)
         this.time.delayedCall(2400, () => this.subtitle?.setText(''))
       } else if (event.type === 'door-open') {
@@ -103,11 +126,8 @@ export class GameScene extends Phaser.Scene {
         if (door) door.openFraction = 1
       } else if (event.type === 'investigation') {
         this.lockedForSequence = true
-        this.time.delayedCall(1200, () => {
-          this.subtitle?.setText('THE GUARD ENTERS — YOU ARE OVERPOWERED')
-          this.cameras.main.shake(650, 0.018)
-          this.time.delayedCall(750, () => this.finishBeating())
-        })
+        this.escape.beginFight()
+        this.time.delayedCall(900, () => this.startFight())
       } else if (event.type === 'death') {
         const door = facilityMap.doors.find((candidate) => candidate.id === 'cell-door')
         if (door) door.openFraction = 0
@@ -115,10 +135,20 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private startFight(): void {
+    this.patrol.startFight()
+    this.subtitle?.setText('')
+    new GuardFightCutscene(this, this.escape.completedFightViewings,
+      () => { this.cameras.main.shake(280, 0.018); this.handleEvents(this.escape.resolveInvestigation()) },
+      () => this.finishBeating(),
+    )
+  }
+
   private finishBeating(): void {
-    this.handleEvents(this.escape.resolveInvestigation())
+    this.escape.finishFight()
     const start = facilityMap.playerStart
     if (start) this.player?.returnTo(start)
+    this.patrol.resetAfterFight()
     this.lockedForSequence = false
     this.subtitle?.setText('')
   }

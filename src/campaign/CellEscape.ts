@@ -25,8 +25,11 @@ export class CellEscape {
   foodAvailable = true
   private completed = 0
   private pendingInvestigation = false
-  constructor(private readonly random: () => number = Math.random, options: { health?: number } = {}) {
+  completedFightViewings: number
+  controlsEnabled = true
+  constructor(private readonly random: () => number = Math.random, options: { health?: number; completedFightViewings?: number } = {}) {
     this.health = options.health ?? this.maxHealth
+    this.completedFightViewings = options.completedFightViewings ?? 0
   }
   get doorOpen(): boolean { return this.completed === games.length }
   get activeMinigame(): CellMinigame | null { return this.casingOpen && !this.doorOpen ? games[this.completed] ?? null : null }
@@ -60,9 +63,7 @@ export class CellEscape {
   closeMinigame(): CellEvent[] { return [] }
   failMinigame(game: CellMinigame): CellEvent[] {
     if (game !== this.activeMinigame) return []
-    const events = this.damage(8)
-    events.push({ type: 'sound', id: 'shock' }, { type: 'warning', text: GUARD_WARNING })
-    if (events.some((event) => event.type === 'death')) return events
+    const events: CellEvent[] = [{ type: 'sound', id: 'shock' }, { type: 'warning', text: GUARD_WARNING }]
     this.pendingInvestigation = this.random() < 0.25
     if (this.pendingInvestigation) events.push({ type: 'investigation' })
     return events
@@ -72,6 +73,8 @@ export class CellEscape {
     this.pendingInvestigation = false
     return [...this.damage(25), { type: 'sound', id: 'fist-impact' }, { type: 'return-to-cell' }]
   }
+  beginFight(): void { this.controlsEnabled = false }
+  finishFight(): void { this.controlsEnabled = true; this.completedFightViewings += 1 }
   damage(amount: number): CellEvent[] {
     this.health = Math.max(0, this.health - amount)
     const events: CellEvent[] = [{ type: 'damage', amount }]

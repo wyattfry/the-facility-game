@@ -28,7 +28,8 @@ describe('CellEscape', () => {
     const investigates = new CellEscape(() => 0.249)
     investigates.interact('toilet'); investigates.interact('transmitter')
     const events = investigates.failMinigame('wire')
-    expect(investigates.health).toBe(92)
+    expect(investigates.health).toBe(100)
+    expect(events.some((event) => event.type === 'damage')).toBe(false)
     expect(events).toContainEqual({ type: 'warning', text: GUARD_WARNING })
     expect(events.some((event) => event.type === 'investigation')).toBe(true)
 
@@ -42,7 +43,7 @@ describe('CellEscape', () => {
     escape.interact('toilet'); escape.interact('transmitter'); escape.completeMinigame('wire')
     escape.failMinigame('frequency')
     const events = escape.resolveInvestigation()
-    expect(escape.health).toBe(67)
+    expect(escape.health).toBe(75)
     expect(escape.activeMinigame).toBe('frequency')
     expect(events.map((event) => event.type)).toContain('return-to-cell')
   })

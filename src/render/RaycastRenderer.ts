@@ -5,6 +5,8 @@ import { materialPalette } from './materials'
 import { projectBillboard, projectWallSlice, visibleBillboardSegments, type ProjectionCamera } from './spriteProjection'
 
 export interface Billboard extends Position {
+  id?: string
+  scale?: number
   color: number
   kind: 'guard' | 'pickup' | 'prop'
 }
@@ -50,7 +52,7 @@ export class RaycastRenderer {
       .sort((a, b) => b.projection.perpendicularDistance - a.projection.perpendicularDistance)
 
     for (const { sprite, projection } of projected) {
-      const h = Math.min(projection.height, this.height * 0.8)
+      const h = Math.min(projection.height * (sprite.scale ?? 1), this.height * 0.8)
       const scale = h / projection.height
       const w = projection.width * scale
       const x = projection.screenX - w / 2
