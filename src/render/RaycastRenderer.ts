@@ -1,0 +1,64 @@
+import Phaser from 'phaser'
+import { castView } from '../raycast/castView'
+import type { FacilityMap, Position } from '../world/types'
+import { materialPalette } from './materials'
+import { projectBillboard, type ProjectionCamera } from './spriteProjection'
+
+export interface Billboard extends Position {
+  color: number
+  kind: 'guard' | 'pickup'
+}
+
+export class RaycastRenderer {
+  readonly depthBuffer: number[] = []
+  private readonly graphics: Phaser.GameObjects.Graphics
+  private readonly width: number
+  private readonly height: number
+  private readonly fov = Math.PI / 3
+
+  constructor(scene: Phaser.Scene, width = 320, height = 180) {
+    this.width = width
+    this.height = height
+    this.graphics = scene.add.graphics()
+  }
+
+  render(map: FacilityMap, camera: ProjectionCamera, billboards: Billboard[]): void {
+    const g = this.graphics
+    g.clear()
+    g.fillStyle(0x111d2b).fillRect(0, 0, this.width, this.height / 2)
+    g.fillStyle(0x17191d).fillRect(0, this.height / 2, this.width, this.height / 2)
+    g.fillStyle(0x263340, 0.45).fillRect(0, this.height / 2 - 2, this.width, 4)
+
+    const rays = castView(map, camera, camera.facing, { columns: this.width, fov: this.fov, maxDistance: 30 })
+    for (const ray of rays) {
+      this.depthBuffer[ray.column] = ray.perpendicularDistance
+      if (!ray.result.hit) continue
+      const distance = Math.max(ray.perpendicularDistance, 0.001)
+      const wallHeight = Math.min(this.height * 2, this.height / distance)
+      const top = (this.height - wallHeight) / 2
+      const palette = materialPalette(ray.result.material)
+      const stripe = Math.floor(ray.result.textureX * 8) % 2 === 0
+      const color = stripe ? palette.base : palette.accent
+      const shade = ray.result.side === 'horizontal' ? 0.7 : 1
+      g.fillStyle(color, shade).fillRect(ray.column, top, 1, wallHeight)
+      if (ray.column % 16 === 0) g.fillStyle(0x9bd7de, 0.18).fillRect(ray.column, top, 1, wallHeight)
+    }
+
+    const projected = billboards
+      .map((sprite) => ({ sprite, projection: projectBillboard(sprite, camera, { width: this.width, height: this.height, fov: this.fov }) }))
+      .filter((item): item is typeof item & { projection: NonNullable<typeof item.projection> } => item.projection !== null)
+      .sort((a, b) => b.projection.perpendicularDistance - a.projection.perpendicularDistance)
+
+    for (const { sprite, projection } of projected) {
+      const column = Math.floor(projection.screenX)
+      if (column < 0 || column >= this.width || projection.perpendicularDistance >= (this.depthBuffer[column] ?? Infinity)) continue
+      const h = Math.min(projection.height, this.height * 0.8)
+      const w = h * (sprite.kind === 'guard' ? 0.48 : 0.3)
+      const x = projection.screenX - w / 2
+      const y = projection.screenY - h / 2
+      g.fillStyle(0x05080b, 0.8).fillRect(x - 2, y - 2, w + 4, h + 4)
+      g.fillStyle(sprite.color).fillRect(x, y, w, h)
+      g.fillStyle(sprite.kind === 'guard' ? 0x9eeaff : 0xffffff).fillRect(x + w * 0.2, y + h * 0.18, w * 0.6, Math.max(1, h * 0.08))
+    }
+  }
+}

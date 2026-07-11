@@ -6,10 +6,6 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.add.text(160, 90, 'FACILITY BREAKOUT', {
-      color: '#d8f7ff',
-      fontFamily: 'monospace',
-      fontSize: '12px',
-    }).setOrigin(0.5);
+    this.scene.start('game');
   }
 }
