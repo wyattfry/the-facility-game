@@ -4,11 +4,20 @@ export function validateMap(map: FacilityMap): string[] {
   const errors: string[] = []
   const width = map.tiles[0]?.length ?? 0
 
+  if (map.tiles.length === 0) errors.push('Map must define at least one tile row.')
+  else if (width === 0) errors.push('Tile rows must contain at least one tile.')
+
   map.tiles.forEach((row, index) => {
     if (row.length !== width) errors.push(`Tile row ${index} has width ${row.length}; expected ${width}.`)
   })
 
   if (!map.playerStart) errors.push('Map must define a player start.')
+  else {
+    const x = Math.floor(map.playerStart.x)
+    const y = Math.floor(map.playerStart.y)
+    if (!isInside(map, map.playerStart)) errors.push(`Player start is outside the map at (${x}, ${y}).`)
+    else if (isSolid(map, map.playerStart)) errors.push(`Player start is inside solid tile (${x}, ${y}).`)
+  }
 
   const ids = new Set<string>()
   const entities = [
@@ -41,4 +50,10 @@ function isSolid(map: FacilityMap, position: Position): boolean {
   const x = Math.floor(position.x)
   const y = Math.floor(position.y)
   return map.tiles[y]?.[x] !== 0
+}
+
+function isInside(map: FacilityMap, position: Position): boolean {
+  const x = Math.floor(position.x)
+  const y = Math.floor(position.y)
+  return y >= 0 && y < map.tiles.length && x >= 0 && x < (map.tiles[y]?.length ?? 0)
 }

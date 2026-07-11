@@ -38,6 +38,30 @@ describe('validateMap', () => {
     expect(validateMap(map)).toContain('Map must define a player start.')
   })
 
+  it('reports a player start inside a solid tile', () => {
+    const map = validMap()
+    map.playerStart = { x: 0.5, y: 0.5, facing: 0 }
+    expect(validateMap(map)).toContain('Player start is inside solid tile (0, 0).')
+  })
+
+  it('reports a player start outside the map', () => {
+    const map = validMap()
+    map.playerStart = { x: -0.5, y: 1.5, facing: 0 }
+    expect(validateMap(map)).toContain('Player start is outside the map at (-1, 1).')
+  })
+
+  it('reports an empty tile grid', () => {
+    const map = validMap()
+    map.tiles = []
+    expect(validateMap(map)).toContain('Map must define at least one tile row.')
+  })
+
+  it('reports zero-width tile rows', () => {
+    const map = validMap()
+    map.tiles = [[], []]
+    expect(validateMap(map)).toContain('Tile rows must contain at least one tile.')
+  })
+
   it('reports non-rectangular tile rows', () => {
     const map = validMap()
     map.tiles[2] = [1, 0, 1]
