@@ -31,7 +31,9 @@ The cell contains a toilet, a single-use food tray, and a damaged Wi-Fi transmit
 
 The minigames appear as pixel-art overlays over a dimmed first-person view. Escape closes an overlay without counting as failure. Completed stages remain complete after a guard investigation. The food can be eaten once to restore health up to the maximum. Death restarts the cell puzzle and restores the food.
 
-Failing a minigame causes a small electrical shock. A nearby guard shouts, “WHAT WAS THAT? DID ONE OF YOU GUYS TRY TO HACK SOMETHING?” There is a 25% chance that he enters to investigate. If he enters, a short animation shows him overpowering the unarmed player, returning them to the cell, and removing a fixed amount of health. The beating is fatal only when that damage reduces health to zero.
+Failing a minigame causes a small electrical shock. A nearby guard shouts, “WHAT WAS THAT? DID ONE OF YOU GUYS TRY TO HACK SOMETHING?” There is a 25% chance that he enters to investigate. If he enters, a five-second side-view pixel cutscene fades in: the guard enters, the prisoner throws two punches, the guard blocks and counters, and the prisoner falls. Damage is applied before the view fades back to first person at the cell position. The beating is fatal only when that damage reduces health to zero.
+
+The first three guard cutscenes must play fully. Starting with the fourth viewing, an “Esc or Space to skip” prompt appears. The completed-viewing count persists with campaign save data.
 
 ## Controls
 

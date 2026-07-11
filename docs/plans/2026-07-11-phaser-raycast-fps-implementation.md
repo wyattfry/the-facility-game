@@ -120,6 +120,7 @@
 - Create: `src/minigames/SymbolCode.ts`
 - Create: `src/minigames/PowerPulse.ts`
 - Create: `src/ui/MinigameOverlay.ts`
+- Create: `src/ui/GuardFightCutscene.ts`
 - Create: `tests/campaign/CellEscape.test.ts`
 - Create: `tests/minigames/cellMinigames.test.ts`
 - Modify: `src/content/facilityMap.ts`
@@ -133,9 +134,10 @@
 4. Implement a pure cell-escape state machine with injected randomness and explicit events for objective text, sound, warning, investigation, damage, death, and door opening.
 5. Implement the four short deterministic minigame models and keyboard/mouse pixel overlay. Escape closes the overlay without failure.
 6. Add toilet, food, and transmitter interaction targets to the cell; keep the framed cell door closed and blocking until the overload succeeds.
-7. Add the guard warning subtitle and a brief non-interactive beating sequence that returns the player to the cell position.
-8. Run focused and full tests, lint, and build; manually verify success, retry, investigation, food, death, and early-exit prevention in the browser.
-9. Commit with `git add src tests docs && git commit -m "feat: add interactive cell escape puzzle"`.
+7. Add the guard warning and a five-second side-view pixel cutscene: guard entrance, two prisoner punches, block, counter, knockdown, damage, and return to the cell. Require three full viewings before Escape or Space can skip it, and expose the count for campaign saving.
+8. Connect placeholder sound cues, disable consumed props and stale prompts, and test overlay cancellation, interaction prompts, door mutation, cutscene timing/skipping, and control restoration.
+9. Run focused and full tests, lint, and build; manually verify success, retry, investigation, food, death, cutscene playback/skipping, and early-exit prevention in the browser.
+10. Commit with `git add src tests docs && git commit -m "feat: add interactive cell escape puzzle"`.
 
 ### Task 6: Implement the Automatic Laser Pistol
 
