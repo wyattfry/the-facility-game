@@ -121,6 +121,7 @@
 - Create: `src/minigames/PowerPulse.ts`
 - Create: `src/ui/MinigameOverlay.ts`
 - Create: `src/ui/GuardFightCutscene.ts`
+- Create: `src/ai/CellGuardPatrol.ts`
 - Create: `tests/campaign/CellEscape.test.ts`
 - Create: `tests/minigames/cellMinigames.test.ts`
 - Modify: `src/content/facilityMap.ts`
@@ -135,9 +136,10 @@
 5. Implement the four short deterministic minigame models and keyboard/mouse pixel overlay. Escape closes the overlay without failure.
 6. Add toilet, food, and transmitter interaction targets to the cell; keep the framed cell door closed and blocking until the overload succeeds.
 7. Add the guard warning and a five-second side-view pixel cutscene: guard entrance, two prisoner punches, block, counter, knockdown, damage, and return to the cell. Require three full viewings before Escape or Space can skip it, and expose the count for campaign saving.
-8. Connect placeholder sound cues, disable consumed props and stale prompts, and test overlay cancellation, interaction prompts, door mutation, cutscene timing/skipping, and control restoration.
-9. Run focused and full tests, lint, and build; manually verify success, retry, investigation, food, death, cutscene playback/skipping, and early-exit prevention in the browser.
-10. Commit with `git add src tests docs && git commit -m "feat: add interactive cell escape puzzle"`.
+8. Add a visible guard patrol outside the cell with pacing and look-in pauses. Pause it during minigames, transition it into the investigation, reset it afterward, and keep it non-attackable during the puzzle.
+9. Connect placeholder sound cues, disable consumed props and stale prompts, and test overlay cancellation, interaction prompts, door mutation, patrol transitions, cutscene timing/skipping, and control restoration.
+10. Run focused and full tests, lint, and build; manually verify success, retry, patrol visibility, investigation, food, death, cutscene playback/skipping, and early-exit prevention in the browser.
+11. Commit with `git add src tests docs && git commit -m "feat: add interactive cell escape puzzle"`.
 
 ### Task 6: Implement the Automatic Laser Pistol
 

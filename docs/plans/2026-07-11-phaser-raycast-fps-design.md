@@ -35,6 +35,8 @@ Failing a minigame causes a small electrical shock. A nearby guard shouts, “WH
 
 The first three guard cutscenes must play fully. Starting with the fourth viewing, an “Esc or Space to skip” prompt appears. The completed-viewing count persists with campaign save data.
 
+Before escape, the guard visibly patrols back and forth outside the cell and sometimes pauses to look through the doorway. His patrol pauses while a minigame overlay is open. After a failure he warns the player from the corridor; only the 25% investigation outcome makes him unlock and enter the cell for the cutscene. His patrol resets afterward so he cannot permanently block the player. He cannot be attacked during the cell puzzle.
+
 ## Controls
 
 - WASD: move
