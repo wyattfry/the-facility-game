@@ -130,7 +130,7 @@
 **Steps:**
 
 1. Write failing tests for the ordered metal-piece, casing, wire, frequency, symbol, and overload stages; verify the cell door remains closed until completion.
-2. Write failing tests for one-use food healing, shock damage, persistent completed stages, deterministic 25% investigation threshold, beating damage, death reset, and food restoration.
+2. Write failing tests for one-use food healing, zero-damage hack failures, persistent completed stages, deterministic 25% investigation threshold, beating damage, death reset, and food restoration.
 3. Run `npm run test:run -- tests/campaign tests/minigames`; expect failures because the cell escape systems do not exist.
 4. Implement a pure cell-escape state machine with injected randomness and explicit events for objective text, sound, warning, investigation, damage, death, and door opening.
 5. Implement the four short deterministic minigame models and keyboard/mouse pixel overlay. Escape closes the overlay without failure.
