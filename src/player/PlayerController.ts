@@ -39,6 +39,7 @@ export class PlayerController {
   private readonly pointerMove: (pointer: Phaser.Input.Pointer) => void
   private readonly pointerDown: () => void
   private readonly pointerLockChange: () => void
+  private readonly escapeDown: () => void
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -65,14 +66,15 @@ export class PlayerController {
         this.onPauseChange(paused)
       }
     }
-    scene.input.on('pointermove', this.pointerMove)
-    scene.input.on('pointerdown', this.pointerDown)
-    document.addEventListener('pointerlockchange', this.pointerLockChange)
-    this.keys.ESC.on('down', () => {
+    this.escapeDown = () => {
       scene.input.mouse?.releasePointerLock()
       this.paused = true
       this.onPauseChange(true)
-    })
+    }
+    scene.input.on('pointermove', this.pointerMove)
+    scene.input.on('pointerdown', this.pointerDown)
+    document.addEventListener('pointerlockchange', this.pointerLockChange)
+    this.keys.ESC.on('down', this.escapeDown)
     scene.events.once('shutdown', () => this.destroy())
   }
 
@@ -96,5 +98,8 @@ export class PlayerController {
     this.scene.input.off('pointermove', this.pointerMove)
     this.scene.input.off('pointerdown', this.pointerDown)
     document.removeEventListener('pointerlockchange', this.pointerLockChange)
+    this.keys.ESC.off('down', this.escapeDown)
+    const keyboard = this.scene.input.keyboard
+    if (keyboard) for (const key of Object.values(this.keys)) keyboard.removeKey(key)
   }
 }
