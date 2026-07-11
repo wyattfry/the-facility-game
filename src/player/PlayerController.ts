@@ -13,7 +13,7 @@ export interface MovementInput {
 const WALK_SPEED = 2
 const SPRINT_SPEED = 3.4
 const MAX_FRAME_SECONDS = 0.05
-const MAX_PITCH = 24
+const MAX_PITCH = 48
 const PITCH_SENSITIVITY = 0.12
 
 export function updatePitch(currentPitch: number, movementY: number): number {

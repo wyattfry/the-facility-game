@@ -4,7 +4,7 @@ function cellBlocks(map: FacilityMap, x: number, y: number, passableDoors: Reado
   if (y < 0 || y >= map.tiles.length || x < 0 || x >= (map.tiles[y]?.length ?? 0)) return true
   if ((map.tiles[y]?.[x] ?? 1) !== 0) return true
   const door = map.doors.find((candidate) => candidate.x === x && candidate.y === y)
-  return door !== undefined && !passableDoors.has(door.id)
+  return door !== undefined && (door.openFraction ?? 0) < 1 && !passableDoors.has(door.id)
 }
 
 function circleIsClear(map: FacilityMap, position: Position, radius: number, passableDoors: ReadonlySet<string>): boolean {

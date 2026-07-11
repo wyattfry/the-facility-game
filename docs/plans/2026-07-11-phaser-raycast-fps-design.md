@@ -8,7 +8,7 @@ The first release targets desktop browsers with keyboard and mouse controls.
 
 ## Technical Approach
 
-The game uses a custom grid-based raycaster rather than true 3D. Phaser manages the game loop, input, audio, menus, HUD, and drawing. The raycaster converts tile-map data into a first-person corridor view and handles wall depth. Enemies, pickups, doors, and effects appear as depth-sorted billboard sprites. Mouse pitch provides limited visual vertical look by shifting the horizon, walls, billboards, and weapon; collision and hitscan remain horizontal.
+The game uses a custom grid-based raycaster rather than true 3D. Phaser manages the game loop, input, audio, menus, HUD, and drawing. The raycaster converts tile-map data into a first-person corridor view and handles wall depth. Enemies, pickups, doors, and effects appear as depth-sorted billboard sprites. Mouse pitch provides wider limited visual vertical look, clamped to ±48 internal pixels, by shifting the horizon, walls, billboards, and weapon; collision and hitscan remain horizontal.
 
 Maps store walls, doors, locked passages, pickups, enemies, the player start, checkpoints, and objectives as data. This keeps level changes separate from core game logic.
 
@@ -54,7 +54,7 @@ The game renders at a low internal resolution with crisp scaling. It uses indust
 
 The connected facility contains three visually distinct areas:
 
-- **Detention block:** cold blue lighting, prison cells, solid wall framing around readable door openings, guard stations, and a guided tutorial route.
+- **Detention block:** cold blue lighting, prison cells, solid wall framing around readable door openings, guard stations, and a guided tutorial route. The opening system failure starts the cell door fully open while the keycard exit remains closed.
 - **Laboratory and security wing:** brighter machinery, branching rooms, locked doors, and increased resistance.
 - **Reactor sector:** dark industrial spaces, red warning lights, stronger guards, and the sabotage controls.
 

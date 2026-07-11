@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { FacilityMap } from '../../src/world/types'
 import { moveWithCollision } from '../../src/world/collision'
+import { facilityMap } from '../../src/content/facilityMap'
 
 const map: FacilityMap = {
   id: 'collision-test',
@@ -40,5 +41,13 @@ describe('moveWithCollision', () => {
 
     expect(blocked.x).toBe(1.5)
     expect(open.x).toBe(2.1)
+  })
+
+  it('allows escape through the system-open cell door but keeps the detention exit blocked', () => {
+    const throughCellDoor = moveWithCollision(facilityMap, { x: 2.5, y: 2.5 }, { x: 0.7, y: 0 }, 0.2)
+    const throughLockedExit = moveWithCollision(facilityMap, { x: 5.5, y: 5.5 }, { x: 0.7, y: 0 }, 0.2)
+
+    expect(throughCellDoor.x).toBe(3.2)
+    expect(throughLockedExit.x).toBe(5.5)
   })
 })

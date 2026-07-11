@@ -26,9 +26,9 @@ describe('updatePitch', () => {
     expect(updatePitch(-12, -50)).toBe(-6)
   })
 
-  it('clamps vertical look to the approved moderate range', () => {
-    expect(updatePitch(0, 1000)).toBe(-24)
-    expect(updatePitch(0, -1000)).toBe(24)
+  it('clamps vertical look to the approved wider range', () => {
+    expect(updatePitch(0, 1000)).toBe(-48)
+    expect(updatePitch(0, -1000)).toBe(48)
   })
 })
 

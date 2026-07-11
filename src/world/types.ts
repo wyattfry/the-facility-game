@@ -3,7 +3,7 @@ export type TileRow = number[]
 export interface WallMaterial { id: string; texture: string }
 export interface Position { x: number; y: number }
 export interface PlayerStart extends Position { facing: number }
-export interface Door { id: string; x: number; y: number; lockedBy?: string }
+export interface Door { id: string; x: number; y: number; lockedBy?: string; openFraction?: number }
 export type PickupKind = 'laser-pistol' | 'keycard' | 'health' | 'energy'
 export interface Pickup extends Position { id: string; kind: PickupKind }
 export interface Guard extends Position { id: string; facing: number }
