@@ -105,9 +105,9 @@
 1. Write failing collision tests for free movement, wall blocking, radius-based sliding, and locked-door blocking.
 2. Run `npm run test:run -- tests/world/collision.test.ts`; expect failure.
 3. Implement circle-versus-grid collision and axis-separated sliding.
-4. Implement WASD movement, Shift sprinting, mouse turning, pointer lock, Escape pause, and click-to-resume messaging.
+4. Implement WASD movement, Shift sprinting, horizontal mouse turning, clamped visual pitch, pointer lock, Escape pause, and click-to-resume messaging. Apply pitch consistently to the horizon, wall and billboard projection, and a subtle weapon offset while leaving collision and hitscan horizontal.
 5. Clamp frame delta so returning to a background tab cannot teleport the player.
-6. Run tests and build, then manually verify movement, collision, sprint, pause, and pointer-lock recovery.
+6. Frame the starting cell-door opening with solid wall tiles on both visible sides while keeping the door tile navigable, then run tests and build and manually verify movement, collision, moderate vertical look, sprint, pause, and pointer-lock recovery.
 7. Commit with `git add src tests/world && git commit -m "feat: add first-person player controls"`.
 
 ### Task 6: Implement the Automatic Laser Pistol
@@ -249,4 +249,3 @@
 5. Fix only defects demonstrated by verification, adding a regression test before each code fix.
 6. Repeat the full automated suite and campaign playthrough.
 7. Commit with `git add . && git commit -m "docs: prepare raycast FPS release"`.
-

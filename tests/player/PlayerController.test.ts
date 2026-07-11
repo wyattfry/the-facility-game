@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { movementForInput, PlayerController } from '../../src/player/PlayerController'
+import { movementForInput, PlayerController, updatePitch } from '../../src/player/PlayerController'
 import type { FacilityMap } from '../../src/world/types'
 
 describe('movementForInput', () => {
@@ -17,6 +17,18 @@ describe('movementForInput', () => {
   it('clamps long frame deltas to prevent tab-return teleporting', () => {
     const movement = movementForInput({ forward: true, backward: false, left: false, right: false, sprint: false }, 0, 10)
     expect(movement.x).toBeCloseTo(0.1)
+  })
+})
+
+describe('updatePitch', () => {
+  it('turns vertical mouse motion into a moderate visual horizon offset', () => {
+    expect(updatePitch(0, 100)).toBe(-12)
+    expect(updatePitch(-12, -50)).toBe(-6)
+  })
+
+  it('clamps vertical look to the approved moderate range', () => {
+    expect(updatePitch(0, 1000)).toBe(-24)
+    expect(updatePitch(0, -1000)).toBe(24)
   })
 })
 

@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { castView } from '../raycast/castView'
 import type { FacilityMap, Position } from '../world/types'
 import { materialPalette } from './materials'
-import { projectBillboard, visibleBillboardSegments, type ProjectionCamera } from './spriteProjection'
+import { projectBillboard, projectWallSlice, visibleBillboardSegments, type ProjectionCamera } from './spriteProjection'
 
 export interface Billboard extends Position {
   color: number
@@ -24,18 +24,18 @@ export class RaycastRenderer {
 
   render(map: FacilityMap, camera: ProjectionCamera, billboards: Billboard[]): void {
     const g = this.graphics
+    const horizon = this.height / 2 + (camera.pitch ?? 0)
     g.clear()
-    g.fillStyle(0x111d2b).fillRect(0, 0, this.width, this.height / 2)
-    g.fillStyle(0x17191d).fillRect(0, this.height / 2, this.width, this.height / 2)
-    g.fillStyle(0x263340, 0.45).fillRect(0, this.height / 2 - 2, this.width, 4)
+    g.fillStyle(0x111d2b).fillRect(0, 0, this.width, horizon)
+    g.fillStyle(0x17191d).fillRect(0, horizon, this.width, this.height - horizon)
+    g.fillStyle(0x263340, 0.45).fillRect(0, horizon - 2, this.width, 4)
 
     const rays = castView(map, camera, camera.facing, { columns: this.width, fov: this.fov, maxDistance: 30 })
     for (const ray of rays) {
       this.depthBuffer[ray.column] = ray.perpendicularDistance
       if (!ray.result.hit) continue
       const distance = Math.max(ray.perpendicularDistance, 0.001)
-      const wallHeight = Math.min(this.height * 2, this.height / distance)
-      const top = (this.height - wallHeight) / 2
+      const { height: wallHeight, top } = projectWallSlice(distance, this.height, camera.pitch)
       const palette = materialPalette(ray.result.material)
       const stripe = Math.floor(ray.result.textureX * 8) % 2 === 0
       const color = stripe ? palette.base : palette.accent

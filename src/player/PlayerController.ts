@@ -13,6 +13,12 @@ export interface MovementInput {
 const WALK_SPEED = 2
 const SPRINT_SPEED = 3.4
 const MAX_FRAME_SECONDS = 0.05
+const MAX_PITCH = 24
+const PITCH_SENSITIVITY = 0.12
+
+export function updatePitch(currentPitch: number, movementY: number): number {
+  return Math.max(-MAX_PITCH, Math.min(MAX_PITCH, currentPitch - movementY * PITCH_SENSITIVITY))
+}
 
 export function movementForInput(input: MovementInput, facing: number, deltaSeconds: number): Position {
   const forward = Number(input.forward) - Number(input.backward)
@@ -32,7 +38,7 @@ export function movementForInput(input: MovementInput, facing: number, deltaSeco
 type ControlKeys = Record<'W' | 'A' | 'S' | 'D' | 'SHIFT' | 'ESC', Phaser.Input.Keyboard.Key>
 
 export class PlayerController {
-  readonly position: PlayerStart
+  readonly position: PlayerStart & { pitch: number }
   private readonly keys: ControlKeys
   private paused = true
   private readonly onPauseChange: (paused: boolean) => void
@@ -47,14 +53,17 @@ export class PlayerController {
     start: PlayerStart,
     onPauseChange: (paused: boolean) => void,
   ) {
-    this.position = { ...start }
+    this.position = { ...start, pitch: 0 }
     const keyboard = scene.input.keyboard
     if (!keyboard) throw new Error('Keyboard input is unavailable')
     this.keys = keyboard.addKeys('W,A,S,D,SHIFT,ESC') as ControlKeys
     this.onPauseChange = onPauseChange
 
     this.pointerMove = (pointer) => {
-      if (!this.paused && scene.input.mouse?.locked) this.position.facing += pointer.movementX * 0.0025
+      if (!this.paused && scene.input.mouse?.locked) {
+        this.position.facing += pointer.movementX * 0.0025
+        this.position.pitch = updatePitch(this.position.pitch, pointer.movementY)
+      }
     }
     this.pointerDown = () => {
       scene.input.mouse?.requestPointerLock()

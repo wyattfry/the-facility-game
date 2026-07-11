@@ -9,6 +9,7 @@ export class GameScene extends Phaser.Scene {
   private player?: PlayerController
   private billboards: Billboard[] = []
   private pausePanel?: Phaser.GameObjects.Container
+  private weapon?: Phaser.GameObjects.Container
 
   constructor() {
     super('game')
@@ -31,10 +32,11 @@ export class GameScene extends Phaser.Scene {
     this.add.text(6, 5, 'DETENTION BLOCK // CELL 07', { color: '#9fe8f2', fontFamily: 'monospace', fontSize: '7px' })
     this.add.text(6, 164, 'HP 100', { color: '#e8faff', fontFamily: 'monospace', fontSize: '7px' })
     this.add.text(268, 164, 'HEAT 00', { color: '#63e4ff', fontFamily: 'monospace', fontSize: '7px' })
-    this.add.graphics()
+    const weaponGraphics = this.add.graphics()
       .fillStyle(0x182632).fillRect(137, 145, 46, 35)
       .fillStyle(0x4b7281).fillRect(145, 139, 30, 29)
       .fillStyle(0x62e6ff).fillRect(151, 142, 18, 3)
+    this.weapon = this.add.container(0, 0, [weaponGraphics])
     this.add.rectangle(160, 90, 5, 1, 0xbdfaff)
     this.add.rectangle(160, 90, 1, 5, 0xbdfaff)
     this.add.text(160, 16, 'OBJECTIVE: ESCAPE YOUR CELL', { color: '#ffd66b', fontFamily: 'monospace', fontSize: '7px' }).setOrigin(0.5)
@@ -50,5 +52,6 @@ export class GameScene extends Phaser.Scene {
     if (!this.player || !this.viewRenderer) return
     this.player.update(delta)
     this.viewRenderer.render(facilityMap, this.player.position, this.billboards)
+    if (this.weapon) this.weapon.y = this.player.position.pitch * 0.12
   }
 }

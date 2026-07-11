@@ -1,6 +1,6 @@
 import type { Position } from '../world/types'
 
-export interface ProjectionCamera extends Position { facing: number }
+export interface ProjectionCamera extends Position { facing: number; pitch?: number }
 export interface ProjectionViewport { width: number; height: number; fov: number }
 export interface BillboardProjection {
   screenX: number
@@ -11,6 +11,11 @@ export interface BillboardProjection {
 }
 
 export interface ColumnSegment { start: number; end: number }
+
+export function projectWallSlice(distance: number, viewportHeight: number, pitch = 0): { top: number; height: number } {
+  const height = Math.min(viewportHeight * 2, viewportHeight / Math.max(distance, 0.001))
+  return { top: viewportHeight / 2 + pitch - height / 2, height }
+}
 
 export function projectBillboard(
   sprite: Position,
@@ -30,7 +35,7 @@ export function projectBillboard(
 
   return {
     screenX: viewport.width / 2 + rightDistance * focalLength / perpendicularDistance,
-    screenY: viewport.height / 2,
+    screenY: viewport.height / 2 + (camera.pitch ?? 0),
     width: height * 0.48,
     height,
     perpendicularDistance,

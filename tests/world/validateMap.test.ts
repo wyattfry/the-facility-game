@@ -28,6 +28,17 @@ describe('validateMap', () => {
     expect(validateMap(facilityMap)).toEqual([])
   })
 
+  it('frames the starting cell door on both sides without blocking its opening', () => {
+    const door = facilityMap.doors.find(({ id }) => id === 'cell-door')
+    expect(door).toBeDefined()
+    if (!door) return
+
+    expect(facilityMap.tiles[door.y]?.[door.x]).toBe(0)
+    expect(facilityMap.tiles[door.y - 1]?.[door.x]).toBe(1)
+    expect(facilityMap.tiles[door.y + 1]?.[door.x]).toBe(1)
+    expect(facilityMap.playerStart).toMatchObject({ x: 1.5, y: 2.5, facing: 0 })
+  })
+
   it('accepts a valid map', () => {
     expect(validateMap(validMap())).toEqual([])
   })

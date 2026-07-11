@@ -15,7 +15,7 @@ export const facilityMap: FacilityMap = {
     1: { id: 'detention-wall', texture: 'detention-wall' },
     2: { id: 'security-door', texture: 'security-door' },
   },
-  playerStart: { x: 1.5, y: 1.5, facing: Math.PI / 2 },
+  playerStart: { x: 1.5, y: 2.5, facing: 0 },
   doors: [
     { id: 'cell-door', x: 3, y: 2 },
     { id: 'detention-exit-door', x: 6, y: 5, lockedBy: 'detention-keycard' },
