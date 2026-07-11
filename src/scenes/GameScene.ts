@@ -50,7 +50,7 @@ export class GameScene extends Phaser.Scene {
     this.billboards = [
       ...facilityMap.guards.map((guard) => ({ ...guard, kind: 'guard' as const, color: 0x315f9e, scale: 0.36 })),
       ...facilityMap.pickups.map((pickup) => ({ ...pickup, kind: 'pickup' as const, color: pickup.kind === 'keycard' ? 0xffd15c : 0x62f5ff })),
-      ...targets.map((target) => ({ ...target, kind: 'prop' as const, color: target.kind === 'food' ? 0xe6a65a : target.kind === 'toilet' ? 0xa7c2c8 : 0x55d8e8 })),
+      ...targets.map((target) => ({ ...target, kind: 'prop' as const, art: target.kind, scale: 0.55, color: target.kind === 'food' ? 0xe6a65a : target.kind === 'toilet' ? 0xa7c2c8 : 0x55d8e8 })),
     ]
     this.guardBillboard = this.billboards.find((billboard) => billboard.kind === 'guard')
     this.viewRenderer.render(facilityMap, start, this.billboards)

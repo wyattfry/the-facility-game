@@ -2,13 +2,16 @@ import Phaser from 'phaser'
 import { castView } from '../raycast/castView'
 import type { FacilityMap, Position } from '../world/types'
 import { materialPalette } from './materials'
-import { projectBillboard, projectWallSlice, visibleBillboardSegments, type ProjectionCamera } from './spriteProjection'
+import { projectBillboard, projectWallSlice, visibleBillboardSegments, type BillboardProjection, type ProjectionCamera } from './spriteProjection'
+
+export type PropArt = 'transmitter' | 'food' | 'toilet'
 
 export interface Billboard extends Position {
   id?: string
   scale?: number
   color: number
   kind: 'guard' | 'pickup' | 'prop'
+  art?: PropArt
 }
 
 export class RaycastRenderer {
@@ -52,6 +55,10 @@ export class RaycastRenderer {
       .sort((a, b) => b.projection.perpendicularDistance - a.projection.perpendicularDistance)
 
     for (const { sprite, projection } of projected) {
+      if (sprite.kind === 'prop' && sprite.art) {
+        this.drawVolumetricProp(sprite, projection)
+        continue
+      }
       const h = Math.min(projection.height * (sprite.scale ?? 1), this.height * 0.8)
       const scale = h / projection.height
       const w = projection.width * scale
@@ -74,4 +81,88 @@ export class RaycastRenderer {
       }
     }
   }
+
+  // Draw a prop as a chunky volumetric object: each box gets a lit front, a
+  // shaded right side, and a lighter top face for a solid 3D read. Camera-facing,
+  // so it grows as you approach and never distorts. Occlusion is per-object —
+  // skipped entirely if the prop's center column sits behind a nearer wall.
+  private drawVolumetricProp(sprite: Billboard, projection: BillboardProjection): void {
+    const art = sprite.art
+    if (!art) return
+    const g = this.graphics
+    const h = Math.min(projection.height * (sprite.scale ?? 1), this.height * 0.8)
+    const scale = h / projection.height
+    const w = projection.width * scale
+    const x = projection.screenX - w / 2
+    const y = projection.screenY - h / 2
+
+    const centerColumn = Math.round(projection.screenX)
+    if (centerColumn < 0 || centerColumn >= this.width) return
+    if (projection.perpendicularDistance >= (this.depthBuffer[centerColumn] ?? Infinity)) return
+
+    const dpx = w * 0.24 // isometric depth offset toward the right
+    const dpy = h * 0.12 // isometric depth offset upward
+    const model = ART_3D[art]
+
+    for (const box of model.boxes) {
+      const px = x + box.fx * w
+      const py = y + box.fy * h
+      const pw = box.fw * w
+      const ph = box.fh * h
+      g.fillStyle(box.top).fillPoints([
+        { x: px, y: py }, { x: px + pw, y: py },
+        { x: px + pw + dpx, y: py - dpy }, { x: px + dpx, y: py - dpy },
+      ], true)
+      g.fillStyle(box.side).fillPoints([
+        { x: px + pw, y: py }, { x: px + pw + dpx, y: py - dpy },
+        { x: px + pw + dpx, y: py + ph - dpy }, { x: px + pw, y: py + ph },
+      ], true)
+      g.fillStyle(box.front).fillRect(px, py, pw, ph)
+    }
+    for (const flat of model.flats) {
+      g.fillStyle(flat.color, flat.alpha ?? 1)
+        .fillRect(x + flat.fx * w, y + flat.fy * h, flat.fw * w, Math.max(1, flat.fh * h))
+    }
+  }
+}
+
+interface Box3D { fx: number; fy: number; fw: number; fh: number; front: number; top: number; side: number }
+interface Flat3D { fx: number; fy: number; fw: number; fh: number; color: number; alpha?: number }
+interface Model3D { boxes: Box3D[]; flats: Flat3D[] }
+
+// Volumetric prop models in fractional coords (fx/fw across width, fy/fh down
+// height). Boxes are authored back-to-front; flats are decals on the front face.
+const ART_3D: Record<PropArt, Model3D> = {
+  transmitter: {
+    boxes: [
+      { fx: 0.46, fy: 0.12, fw: 0.06, fh: 0.36, front: 0x8fdfe8, top: 0xd6faff, side: 0x4f9aa6 }, // antenna
+      { fx: 0.26, fy: 0.46, fw: 0.46, fh: 0.4, front: 0x1b6b7a, top: 0x36a4b6, side: 0x0e3d47 },  // router body
+    ],
+    flats: [
+      { fx: 0.32, fy: 0.54, fw: 0.34, fh: 0.06, color: 0x9ff6ff },            // status bar
+      { fx: 0.32, fy: 0.66, fw: 0.1, fh: 0.05, color: 0x6be0a0 },             // led
+      { fx: 0.6, fy: 0.18, fw: 0.14, fh: 0.05, color: 0xbff4ff, alpha: 0.8 }, // signal arc 1
+      { fx: 0.68, fy: 0.1, fw: 0.2, fh: 0.05, color: 0xbff4ff, alpha: 0.5 },  // signal arc 2
+    ],
+  },
+  food: {
+    boxes: [
+      { fx: 0.12, fy: 0.6, fw: 0.76, fh: 0.18, front: 0xb7bcc4, top: 0xdfe3e8, side: 0x82868d },  // tray
+      { fx: 0.22, fy: 0.42, fw: 0.24, fh: 0.2, front: 0xd6675b, top: 0xf08b7f, side: 0x9c4239 },  // red portion
+      { fx: 0.54, fy: 0.44, fw: 0.22, fh: 0.18, front: 0x7fbf6a, top: 0xa6e08c, side: 0x53823f }, // green portion
+    ],
+    flats: [
+      { fx: 0.44, fy: 0.5, fw: 0.1, fh: 0.12, color: 0xe6c15a }, // side dish
+    ],
+  },
+  toilet: {
+    boxes: [
+      { fx: 0.28, fy: 0.1, fw: 0.44, fh: 0.26, front: 0xd7e2e6, top: 0xf1f8fa, side: 0x9fb2b8 }, // tank
+      { fx: 0.28, fy: 0.46, fw: 0.44, fh: 0.4, front: 0xc4d2d7, top: 0xe4eef1, side: 0x8ea1a7 }, // bowl
+    ],
+    flats: [
+      { fx: 0.24, fy: 0.42, fw: 0.52, fh: 0.08, color: 0xf3f8fa }, // seat rim
+      { fx: 0.36, fy: 0.52, fw: 0.28, fh: 0.18, color: 0x8fb0b8 }, // bowl water
+    ],
+  },
 }
