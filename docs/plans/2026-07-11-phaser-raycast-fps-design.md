@@ -62,7 +62,7 @@ The game renders at a low internal resolution with crisp scaling. It uses indust
 
 The connected facility contains three visually distinct areas:
 
-- **Detention block:** cold blue lighting, prison cells, solid wall framing around readable door openings, guard stations, and a guided tutorial route. The opening system failure starts the cell door fully open while the keycard exit remains closed.
+- **Detention block:** cold blue lighting, prison cells, solid wall framing around readable door openings, guard stations, and a guided tutorial route. The cell door starts closed and opens only after the transmitter escape puzzle, while the keycard exit remains closed.
 - **Laboratory and security wing:** brighter machinery, branching rooms, locked doors, and increased resistance.
 - **Reactor sector:** dark industrial spaces, red warning lights, stronger guards, and the sabotage controls.
 

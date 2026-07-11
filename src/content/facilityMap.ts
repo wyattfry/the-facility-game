@@ -17,7 +17,7 @@ export const facilityMap: FacilityMap = {
   },
   playerStart: { x: 1.5, y: 2.5, facing: 0 },
   doors: [
-    { id: 'cell-door', x: 3, y: 2, openFraction: 1 },
+    { id: 'cell-door', x: 3, y: 2, openFraction: 0 },
     { id: 'detention-exit-door', x: 6, y: 5, lockedBy: 'detention-keycard' },
   ],
   pickups: [

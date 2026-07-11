@@ -6,7 +6,7 @@ import { projectBillboard, projectWallSlice, visibleBillboardSegments, type Proj
 
 export interface Billboard extends Position {
   color: number
-  kind: 'guard' | 'pickup'
+  kind: 'guard' | 'pickup' | 'prop'
 }
 
 export class RaycastRenderer {

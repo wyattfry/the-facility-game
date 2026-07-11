@@ -103,6 +103,13 @@ export class PlayerController {
     return moved
   }
 
+  returnTo(start: PlayerStart): void {
+    this.position.x = start.x
+    this.position.y = start.y
+    this.position.facing = start.facing
+    this.position.pitch = 0
+  }
+
   private destroy(): void {
     this.scene.input.off('pointermove', this.pointerMove)
     this.scene.input.off('pointerdown', this.pointerDown)
