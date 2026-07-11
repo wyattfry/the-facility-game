@@ -110,6 +110,33 @@
 6. Frame the starting cell-door opening with solid wall tiles on both visible sides and initialize its animated-door progress fully open while leaving the locked exit closed. Then run tests and build and manually verify movement, collision, wider vertical look, sprint, pause, and pointer-lock recovery.
 7. Commit with `git add src tests/world && git commit -m "feat: add first-person player controls"`.
 
+### Task 5A: Build the Interactive Cell Escape
+
+**Files:**
+- Create: `src/campaign/CellEscape.ts`
+- Create: `src/interactions/InteractionTarget.ts`
+- Create: `src/minigames/WireMatch.ts`
+- Create: `src/minigames/FrequencyTune.ts`
+- Create: `src/minigames/SymbolCode.ts`
+- Create: `src/minigames/PowerPulse.ts`
+- Create: `src/ui/MinigameOverlay.ts`
+- Create: `tests/campaign/CellEscape.test.ts`
+- Create: `tests/minigames/cellMinigames.test.ts`
+- Modify: `src/content/facilityMap.ts`
+- Modify: `src/scenes/GameScene.ts`
+
+**Steps:**
+
+1. Write failing tests for the ordered metal-piece, casing, wire, frequency, symbol, and overload stages; verify the cell door remains closed until completion.
+2. Write failing tests for one-use food healing, shock damage, persistent completed stages, deterministic 25% investigation threshold, beating damage, death reset, and food restoration.
+3. Run `npm run test:run -- tests/campaign tests/minigames`; expect failures because the cell escape systems do not exist.
+4. Implement a pure cell-escape state machine with injected randomness and explicit events for objective text, sound, warning, investigation, damage, death, and door opening.
+5. Implement the four short deterministic minigame models and keyboard/mouse pixel overlay. Escape closes the overlay without failure.
+6. Add toilet, food, and transmitter interaction targets to the cell; keep the framed cell door closed and blocking until the overload succeeds.
+7. Add the guard warning subtitle and a brief non-interactive beating sequence that returns the player to the cell position.
+8. Run focused and full tests, lint, and build; manually verify success, retry, investigation, food, death, and early-exit prevention in the browser.
+9. Commit with `git add src tests docs && git commit -m "feat: add interactive cell escape puzzle"`.
+
 ### Task 6: Implement the Automatic Laser Pistol
 
 **Files:**

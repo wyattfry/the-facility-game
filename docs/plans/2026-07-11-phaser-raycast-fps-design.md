@@ -23,7 +23,15 @@ Maps store walls, doors, locked passages, pickups, enemies, the player start, ch
 7. A countdown begins, and the player follows newly opened emergency routes back to an evacuation lift or shuttle.
 8. Reaching evacuation before time expires wins the game.
 
-The prison block doubles as a tutorial for movement, aiming, interaction, shooting, overheating, and reloading.
+The prison block doubles as a tutorial for movement, aiming, interaction, shooting, overheating, and reloading. The cell door begins locked, and the player must search the cell and complete a multi-stage transmitter hack to escape.
+
+## Cell Escape Puzzle
+
+The cell contains a toilet, a single-use food tray, and a damaged Wi-Fi transmitter. Centering an interactive object shows an E-key prompt. The player removes a loose metal piece from the toilet, uses it to break open the transmitter, matches colored wires to hot-wire it, tunes into the maintenance frequency, reconstructs a rotating three-symbol access code, and sends an overload signal during a power fluctuation. Only the final signal opens the cell door.
+
+The minigames appear as pixel-art overlays over a dimmed first-person view. Escape closes an overlay without counting as failure. Completed stages remain complete after a guard investigation. The food can be eaten once to restore health up to the maximum. Death restarts the cell puzzle and restores the food.
+
+Failing a minigame causes a small electrical shock. A nearby guard shouts, “WHAT WAS THAT? DID ONE OF YOU GUYS TRY TO HACK SOMETHING?” There is a 25% chance that he enters to investigate. If he enters, a short animation shows him overpowering the unarmed player, returning them to the cell, and removing a fixed amount of health. The beating is fatal only when that damage reduces health to zero.
 
 ## Controls
 
